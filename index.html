@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>FitCoach Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+/* ══ RESET ══════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#08080f;font-family:'Outfit',sans-serif;color:#f0f0ff}
+::-webkit-scrollbar{display:none}
+input,button,select,textarea{font-family:inherit}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+
+/* ══ VARIABLES ═══════════════════════════════════════════════════ */
+:root{
+  --bg:#08080f;
+  --card:#111120;
+  --card2:#1a1a2e;
+  --border:rgba(255,255,255,0.08);
+  --border2:rgba(255,255,255,0.04);
+  --text:#f0f0ff;
+  --muted:rgba(240,240,255,0.45);
+  --faint:rgba(255,255,255,0.06);
+  --fire:#ff5c35;
+  --accent:#4f8aff;
+  --green:#1fd98a;
+  --gold:#f5c542;
+  --purple:#9b7aff;
+  --cyan:#06c8d4;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+
+/* ══ LAYOUT PRINCIPAL ════════════════════════════════════════════ */
+#app{
+  position:fixed;inset:0;max-width:430px;margin:0 auto;
+  display:flex;flex-direction:column;
+  background:var(--bg);overflow:hidden;
+}
+#topbar{
+  flex-shrink:0;
+  padding:calc(var(--safe-top) + 14px) 20px 12px;
+  display:flex;justify-content:space-between;align-items:center;
+  background:rgba(8,8,15,0.9);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border2);z-index:30;
+}
+#content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#nav{
+  flex-shrink:0;
+  display:none;justify-content:space-around;
+  padding:10px 0;padding-bottom:calc(var(--safe-bot) + 10px);
+  background:rgba(8,8,15,0.95);backdrop-filter:blur(24px);
+  border-top:1px solid var(--border2);z-index:30;
+}
+
+/* ══ NAV BUTTONS ═════════════════════════════════════════════════ */
+.nb{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:none;cursor:pointer;padding:6px 12px;border-radius:14px;
+  transition:background .15s;
+}
+.nb.active{background:rgba(255,92,53,0.12)}
+.nb .ni{font-size:20px;line-height:1}
+.nb .nl{font-size:9px;font-weight:700;letter-spacing:.6px;color:var(--muted);transition:color .15s}
+.nb.active .nl{color:var(--fire)}
+
+/* ══ CARDS & UTILITAIRES ═════════════════════════════════════════ */
+.page{padding:16px 16px 110px;min-height:100%}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:12px}
+.card2{background:var(--card2);border:1px solid var(--border2);border-radius:16px;padding:14px;margin-bottom:10px}
+.section-label{font-size:10px;font-weight:800;letter-spacing:2px;color:var(--muted);margin-bottom:10px}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700}
+
+/* ══ BOUTONS D'ACTION (GROS — TERRAIN) ═══════════════════════════ */
+.btn{
+  display:block;width:100%;padding:17px;border-radius:16px;border:none;
+  font-size:16px;font-weight:900;cursor:pointer;text-align:center;
+  transition:transform .1s,opacity .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:linear-gradient(135deg,var(--fire),var(--accent));color:#fff}
+.btn-green{background:var(--green);color:#08080f}
+.btn-ghost{background:var(--faint);border:1.5px solid var(--border);color:var(--muted)}
+.btn-danger{background:none;border:1.5px solid rgba(255,80,80,.3);color:rgba(255,80,80,.7)}
+.btn-sm{padding:12px;border-radius:13px;font-size:13px;font-weight:800}
+.btn[disabled]{opacity:.35;pointer-events:none}
+
+/* ══ ZONES SELECTION GRID ════════════════════════════════════════ */
+.zone-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.zone-btn{
+  border:2px solid var(--border);border-radius:18px;padding:16px 12px 14px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  cursor:pointer;background:var(--faint);
+  transition:all .18s;position:relative;width:100%;text-align:left;
+}
+.zone-btn.sel{border-width:2px}
+.zone-check{
+  position:absolute;top:10px;right:12px;
+  width:20px;height:20px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;transition:all .18s;
+}
+.zone-btn.sel .zone-check{background:currentColor;color:#08080f}
+
+/* ══ OBJECTIF PILLS ══════════════════════════════════════════════ */
+.obj-row{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.obj-btn{
+  padding:14px 16px;border-radius:14px;
+  border:1.5px solid var(--border);background:var(--card);
+  cursor:pointer;text-align:left;display:flex;align-items:center;gap:14px;
+  transition:all .18s;
+}
+.obj-btn.sel{border-width:2px}
+.obj-dot{width:10px;height:10px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background .18s}
+
+/* ══ LIEU BUTTONS ════════════════════════════════════════════════ */
+.lieu-row{display:flex;gap:12px;margin-bottom:18px}
+.lieu-btn{
+  flex:1;padding:20px 12px;border-radius:18px;
+  border:2px solid var(--border);background:var(--card);
+  cursor:pointer;text-align:center;transition:all .18s;
+}
+.lieu-btn.sel{border-width:2px}
+
+/* ══ WORKOUT PLAYER ══════════════════════════════════════════════ */
+#workout-screen{
+  position:fixed;inset:0;z-index:200;
+  background:var(--bg);max-width:430px;margin:0 auto;
+  display:none;flex-direction:column;overflow:hidden;
+}
+#workout-screen.active{display:flex}
+
+/* Timer grand ── lisible à distance / en mouvement */
+.timer-big{
+  font-size:88px;font-weight:900;line-height:1;
+  font-variant-numeric:tabular-nums;letter-spacing:-2px;
+}
+/* Barre de progression timer */
+.prog-bar-wrap{
+  width:100%;height:6px;background:rgba(255,255,255,.08);
+  border-radius:4px;overflow:hidden;
+}
+.prog-bar-fill{height:100%;border-radius:4px;transition:width .9s linear}
+
+/* Phase badge */
+.phase-badge{
+  font-size:11px;font-weight:800;letter-spacing:3px;
+  padding:5px 14px;border-radius:20px;display:inline-block;
+}
+
+/* ══ REST OVERLAY ════════════════════════════════════════════════ */
+#rest-overlay{
+  position:absolute;inset:0;z-index:10;
+  background:rgba(8,8,15,.97);backdrop-filter:blur(30px);
+  display:none;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:32px;
+}
+#rest-overlay.active{display:flex}
+
+/* ══ PROGRESS DOTS ═══════════════════════════════════════════════ */
+.dots-row{display:flex;gap:4px;margin-bottom:14px}
+.dot{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.08);transition:all .3s}
+
+/* ══ PROFILE / ONBOARDING ════════════════════════════════════════ */
+.input-field{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:14px 16px;margin-bottom:10px;
+}
+.input-field label{display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px}
+.input-field input{
+  width:100%;background:none;border:none;color:var(--text);
+  font-size:28px;font-weight:900;outline:none;font-family:inherit;
+}
+.prog-steps{display:flex;gap:5px;margin-bottom:28px}
+.prog-step{flex:1;height:3px;border-radius:3px;background:var(--faint);transition:background .4s}
+.prog-step.done{background:linear-gradient(90deg,var(--fire),var(--accent))}
+
+/* ══ STATS GRID ══════════════════════════════════════════════════ */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{border-radius:16px;padding:14px}
+
+/* ══ TOAST ═══════════════════════════════════════════════════════ */
+#toast{
+  position:fixed;top:calc(var(--safe-top) + 58px);
+  left:50%;transform:translateX(-50%);
+  background:rgba(14,14,28,.97);backdrop-filter:blur(20px);
+  border:1px solid var(--border);border-radius:30px;
+  padding:10px 20px;font-size:12px;font-weight:700;
+  color:var(--text);z-index:9999;
+  display:none;white-space:nowrap;
+}
+
+/* ══ ANIMATIONS ══════════════════════════════════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.fade-up{animation:fadeUp .25s ease}
+.scale-in{animation:scaleIn .2s ease}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="topbar">
+    <span style="font-size:10px;font-weight:900;letter-spacing:3px;color:rgba(255,255,255,.18)">FITCOACH PRO</span>
+    <span id="topbar-date" style="font-size:10px;color:var(--muted);font-weight:600"></span>
+  </div>
+  <div id="content"></div>
+  <nav id="nav">
+    <button class="nb" data-p="home" onclick="nav('home')"><span class="ni">&#127968;</span><span class="nl">ACCUEIL</span></button>
+    <button class="nb" data-p="seance" onclick="nav('seance')"><span class="ni">&#9889;</span><span class="nl">SEANCE</span></button>
+    <button class="nb" data-p="stats" onclick="nav('stats')"><span class="ni">&#128200;</span><span class="nl">STATS</span></button>
+    <button class="nb" data-p="feed" onclick="nav('feed')"><span class="ni">&#128240;</span><span class="nl">FEED</span></button>
+    <button class="nb" data-p="profil" onclick="nav('profil')"><span class="ni">&#128100;</span><span class="nl">PROFIL</span></button>
+  </nav>
+</div>
+
+<!-- WORKOUT PLAYER (overlay indépendant, ne passe jamais par render()) -->
+<div id="workout-screen">
+  <div id="rest-overlay"></div>
+  <div id="wk-content" style="display:flex;flex-direction:column;height:100%;padding:calc(var(--safe-top) + 16px) 20px calc(var(--safe-bot) + 20px)"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ─── WRAPPERS ONCLICK (évite les strings dans les attributs HTML) ─── */
+function obCOBJ(el){obC('objectif',el.dataset.v);}
+function obCNIV(el){obC('niveau',el.dataset.v);}
+function obCFREQ(el){obC('frequence',+el.dataset.v);}
+function obCTEMPS(el){obC('temps',+el.dataset.v);}
+function peCOBJ(el){peC('objectif',el.dataset.v);}
+function peCNIV(el){peC('niveau',el.dataset.v);}
+function peCFREQ(el){peC('frequence',+el.dataset.v);}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DONNÉES — immuables
+═══════════════════════════════════════════════════════════════════ */
+var ZONES = [
+  {id:'poitrine', lb:'Poitrine', em:'&#128170;', cl:'#FF6B35'},
+  {id:'dos',      lb:'Dos',      em:'&#127947;', cl:'#4ECDC4'},
+  {id:'jambes',   lb:'Jambes',   em:'&#129461;', cl:'#FFE66D'},
+  {id:'fessier',  lb:'Fessier',  em:'&#127825;', cl:'#FF8E9B'},
+  {id:'epaules',  lb:'Epaules',  em:'&#129470;', cl:'#A8E6CF'},
+  {id:'bras',     lb:'Bras',     em:'&#128170;', cl:'#C9B1FF'},
+  {id:'abdos',    lb:'Abdos',    em:'&#9889;',   cl:'#FFD93D'},
+  {id:'cardio',   lb:'Cardio',   em:'&#10084;',  cl:'#FF6B6B'}
+];
+
+var OBJECTIFS = {
+  perte: {lb:'Perte de poids', col:'#1fd98a', sets:'4 x 15-20', rest:30, tip:'Peu de repos, circuits — brule max de calories'},
+  masse: {lb:'Prise de masse',  col:'#9b7aff', sets:'4 x 6-10',  rest:120, tip:'Charges lourdes, surplus calorique +2g proteines/kg'},
+  forme: {lb:'Maintien forme',  col:'#4f8aff', sets:'3 x 12-15', rest:60,  tip:'Regularite et equilibre — cle du maintien'}
+};
+
+var EXOS_MAISON = {
+  poitrine:['Pompes classiques','Pompes serrees','Pompes declinees','Pompes larges','Dips 2 chaises'],
+  dos:     ['Rowing halteres','Superman sol','Tirage elastique','Extension dorsale','Good morning'],
+  jambes:  ['Squat poids corps','Fentes marchees','Squat saute','Pistol squat','Squat bulgare chaise'],
+  fessier: ['Hip thrust sol','Donkey kicks','Clamshell','Fentes laterales','Pont fessier 1 jambe'],
+  epaules: ['Elevation laterale','Developpe halteres','Pike push-up','Oiseau halteres','Shrugs'],
+  bras:    ['Curl halteres','Curl marteau','Extension triceps','Dips chaise','Curl concentre'],
+  abdos:   ['Crunchs','Planche 45 sec','Releves jambes','Russian twist','Mountain climbers'],
+  cardio:  ['Burpees 45 sec','Jumping jacks','Montees genoux','Shadow boxing','Squat jump']
+};
+
+var EXOS_SALLE = {
+  poitrine:['Developpe couche','Developpe incline','Ecartes poulie','Dips lestes','Crossover cables'],
+  dos:     ['Tractions','Rowing barre','Tirage poulie haute','Rowing 1 bras','Cable horizontal'],
+  jambes:  ['Squat barre','Presse cuisses','Leg extension','Leg curl','Fentes bulgares'],
+  fessier: ['Hip thrust barre','Abduction machine','Cable kickback','Squat sumo','Leg press haut'],
+  epaules: ['Developpe militaire','Elevation cables','Face pull','Arnold press','Oiseau poulie'],
+  bras:    ['Curl barre','Curl cables','Extension poulie','Dips paralleles','Curl incline'],
+  abdos:   ['Crunchs lestes','Releves barre','Roue abdominale','Cable crunch','Planche leste'],
+  cardio:  ['Rameur 45 sec','Velo intense','Tapis fractionne','Elliptique','Corde a sauter']
+};
+
+var NUTRI = {
+  perte:{
+    poitrine:{focus:'Proteines maigres',pre:'Repas leger 1h30 avant',post:'Whey + legumes',tip:'Supersets = +30% calories brulees.'},
+    dos:     {focus:'Proteines + omega-3',pre:'Fruit + cafe',post:'Poulet + salade',tip:'Couper glucides le soir si seance matin.'},
+    jambes:  {focus:'Glucides moderes',pre:'Banane 30 min avant',post:'Riz complet + proteines',tip:'Les jambes brulent enormement — journee ideale.'},
+    fessier: {focus:'Proteines + deficit',pre:'Proteines + legumes 2h avant',post:'Poulet + legumes verts',tip:'3x/semaine = visible en 6 semaines.'},
+    epaules: {focus:'Proteines legeres',pre:'Rien ou fruit',post:'Fromage blanc 0%',tip:'Ajoute 20 min cardio apres pour amplifier.'},
+    bras:    {focus:'Proteines seches',pre:'Cafe + proteines',post:'Whey isolat',tip:'Les bras maigrissent en dernier — patience.'},
+    abdos:   {focus:'Deficit + zero glucides soir',pre:'A jeun ou leger',post:'Proteine seche',tip:'80% alimentation 20% sport — les abdos se font en cuisine.'},
+    cardio:  {focus:'Brule-graisses + hydratation',pre:'A jeun ou BCAAs',post:'Proteines + potassium',tip:'30 min a jeun = zone optimale de combustion.'}
+  },
+  masse:{
+    poitrine:{focus:'Glucides + proteines surplus',pre:'Riz + poulet 2h avant',post:'Whey + banane',tip:'+2.5kg/mois sur le developpe couche — objectif.'},
+    dos:     {focus:'Proteines + glucides complexes',pre:'Pates + thon 2h avant',post:'Riz + steak',tip:'Le dos = muscle le plus porteur — priorite.'},
+    jambes:  {focus:'Glucides max + proteines',pre:'Repas copieux 2h avant',post:'Repas lourd dans lheure',tip:'Jour de jambes = jour de manger beaucoup.'},
+    fessier: {focus:'Proteines + surplus',pre:'Glucides lents 1h30 avant',post:'Proteines + vitamine C',tip:'Hip thrust lourd = meilleur investissement.'},
+    epaules: {focus:'Proteines + creatine',pre:'Pre-workout + glucides',post:'Whey + glucides rapides',tip:'Developpe militaire lourd = epaules larges.'},
+    bras:    {focus:'Proteines + citrulline',pre:'Pre-workout + cafe',post:'Whey rapide',tip:'Les bras poussent avec les poly-articulaires.'},
+    abdos:   {focus:'Surplus — core fort',pre:'Normal',post:'Proteines',tip:'En prise de masse les abdos seffacent — normal.'},
+    cardio:  {focus:'Minimum cardio',pre:'Glucides si long',post:'Glucides rapides',tip:'Max 2x cardio/semaine en prise de masse.'}
+  },
+  forme:{
+    poitrine:{focus:'Proteines equilibrees',pre:'Repas equilibre 1h30 avant',post:'Proteines + legumes',tip:'Regularite > intensite en maintien.'},
+    dos:     {focus:'Proteines + omega-3',pre:'Repas complet 2h avant',post:'Proteines + glucides moderes',tip:'2 seances/semaine = maintien efficace.'},
+    jambes:  {focus:'Equilibre glucides-proteines',pre:'Glucides lents avant',post:'Repas equilibre',tip:'2x squat/semaine = bas du corps maintenu.'},
+    fessier: {focus:'Proteines moderees',pre:'Leger avant',post:'Proteines + legumes',tip:'3x/semaine suffit a maintenir le tonus.'},
+    epaules: {focus:'Proteines legeres',pre:'Snack',post:'Fromage blanc',tip:'2 seances/semaine = maintien parfait.'},
+    bras:    {focus:'Proteines equilibrees',pre:'Normal',post:'Whey ou repas',tip:'1 seance/semaine suffit en maintien.'},
+    abdos:   {focus:'Equilibre',pre:'Leger',post:'Proteines maigres',tip:'Planche 3x60sec/jour = core solide.'},
+    cardio:  {focus:'Hydratation + equilibre',pre:'Fruit',post:'Eau + potassium',tip:'2-3x/semaine = sante cardio optimale.'}
+  }
+};
+
+/* SVGs illustrations — currentColor = couleur de la zone */
+var ILLUS = {
+poitrine:'<svg viewBox="0 0 160 80" fill="none" width="100%" style="max-height:110px;display:block"><rect x="6" y="58" width="64" height="6" rx="3" fill="currentColor" opacity=".12" stroke="currentColor" stroke-width="1.5"/><circle cx="36" cy="42" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="36" y1="48" x2="36" y2="58" stroke="currentColor" stroke-width="2.5"/><line x1="6" y1="24" x2="66" y2="24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="3" cy="24" r="4" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/><circle cx="69" cy="24" r="4" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/><line x1="18" y1="56" x2="14" y2="24" stroke="currentColor" stroke-width="2"/><line x1="54" y1="56" x2="58" y2="24" stroke="currentColor" stroke-width="2"/><line x1="36" y1="52" x2="18" y2="56" stroke="currentColor" stroke-width="2"/><line x1="36" y1="52" x2="54" y2="56" stroke="currentColor" stroke-width="2"/><path d="M80 36 L94 36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M90 31 L96 36 L90 41" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="92" y="58" width="64" height="6" rx="3" fill="currentColor" opacity=".12" stroke="currentColor" stroke-width="1.5"/><circle cx="122" cy="42" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="122" y1="48" x2="122" y2="58" stroke="currentColor" stroke-width="2.5"/><line x1="122" y1="52" x2="104" y2="56" stroke="currentColor" stroke-width="2"/><line x1="122" y1="52" x2="140" y2="56" stroke="currentColor" stroke-width="2"/><line x1="92" y1="46" x2="152" y2="46" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="89" cy="46" r="4" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/><circle cx="155" cy="46" r="4" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/><line x1="104" y1="56" x2="98" y2="46" stroke="currentColor" stroke-width="2"/><line x1="140" y1="56" x2="146" y2="46" stroke="currentColor" stroke-width="2"/></svg>',
+
+dos:'<svg viewBox="0 0 160 110" fill="none" width="100%" style="max-height:110px;display:block"><line x1="4" y1="14" x2="68" y2="14" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><line x1="16" y1="14" x2="16" y2="26" stroke="currentColor" stroke-width="2"/><line x1="56" y1="14" x2="56" y2="26" stroke="currentColor" stroke-width="2"/><circle cx="36" cy="36" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="36" y1="42" x2="36" y2="72" stroke="currentColor" stroke-width="2.5"/><line x1="36" y1="52" x2="16" y2="44" stroke="currentColor" stroke-width="2"/><line x1="16" y1="44" x2="16" y2="26" stroke="currentColor" stroke-width="2"/><line x1="36" y1="52" x2="56" y2="44" stroke="currentColor" stroke-width="2"/><line x1="56" y1="44" x2="56" y2="26" stroke="currentColor" stroke-width="2"/><line x1="36" y1="72" x2="26" y2="94" stroke="currentColor" stroke-width="2.5"/><line x1="36" y1="72" x2="46" y2="94" stroke="currentColor" stroke-width="2.5"/><line x1="20" y1="94" x2="34" y2="94" stroke="currentColor" stroke-width="2"/><line x1="38" y1="94" x2="52" y2="94" stroke="currentColor" stroke-width="2"/><path d="M80 50 L94 50" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M90 45 L96 50 L90 55" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><line x1="90" y1="14" x2="154" y2="14" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><line x1="102" y1="14" x2="102" y2="26" stroke="currentColor" stroke-width="2"/><line x1="142" y1="14" x2="142" y2="26" stroke="currentColor" stroke-width="2"/><circle cx="122" cy="24" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="122" y1="30" x2="122" y2="56" stroke="currentColor" stroke-width="2.5"/><line x1="122" y1="42" x2="102" y2="32" stroke="currentColor" stroke-width="2"/><line x1="102" y1="32" x2="102" y2="26" stroke="currentColor" stroke-width="2"/><line x1="122" y1="42" x2="142" y2="32" stroke="currentColor" stroke-width="2"/><line x1="142" y1="32" x2="142" y2="26" stroke="currentColor" stroke-width="2"/><line x1="122" y1="56" x2="110" y2="82" stroke="currentColor" stroke-width="2.5"/><line x1="122" y1="56" x2="134" y2="82" stroke="currentColor" stroke-width="2.5"/><line x1="104" y1="82" x2="118" y2="82" stroke="currentColor" stroke-width="2"/><line x1="128" y1="82" x2="142" y2="82" stroke="currentColor" stroke-width="2"/></svg>',
+
+jambes:'<svg viewBox="0 0 160 105" fill="none" width="100%" style="max-height:110px;display:block"><circle cx="30" cy="16" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="30" y1="22" x2="30" y2="56" stroke="currentColor" stroke-width="2.5"/><line x1="30" y1="34" x2="14" y2="28" stroke="currentColor" stroke-width="2"/><line x1="14" y1="28" x2="10" y2="42" stroke="currentColor" stroke-width="2"/><line x1="30" y1="34" x2="46" y2="28" stroke="currentColor" stroke-width="2"/><line x1="46" y1="28" x2="50" y2="42" stroke="currentColor" stroke-width="2"/><line x1="30" y1="56" x2="20" y2="80" stroke="currentColor" stroke-width="2.5"/><line x1="30" y1="56" x2="40" y2="80" stroke="currentColor" stroke-width="2.5"/><line x1="14" y1="92" x2="28" y2="92" stroke="currentColor" stroke-width="2.5"/><line x1="32" y1="92" x2="46" y2="92" stroke="currentColor" stroke-width="2.5"/><line x1="20" y1="80" x2="14" y2="92" stroke="currentColor" stroke-width="2.5"/><line x1="40" y1="80" x2="46" y2="92" stroke="currentColor" stroke-width="2.5"/><path d="M68 48 L82 48" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M78 43 L84 48 L78 53" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="128" cy="30" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="128" y1="36" x2="128" y2="62" stroke="currentColor" stroke-width="2.5"/><line x1="128" y1="48" x2="108" y2="42" stroke="currentColor" stroke-width="2"/><line x1="108" y1="42" x2="96" y2="50" stroke="currentColor" stroke-width="2"/><line x1="128" y1="48" x2="148" y2="42" stroke="currentColor" stroke-width="2"/><line x1="148" y1="42" x2="158" y2="50" stroke="currentColor" stroke-width="2"/><line x1="128" y1="62" x2="110" y2="78" stroke="currentColor" stroke-width="2.5"/><line x1="128" y1="62" x2="146" y2="78" stroke="currentColor" stroke-width="2.5"/><line x1="110" y1="78" x2="106" y2="94" stroke="currentColor" stroke-width="2.5"/><line x1="146" y1="78" x2="150" y2="94" stroke="currentColor" stroke-width="2.5"/><line x1="100" y1="94" x2="116" y2="94" stroke="currentColor" stroke-width="2.5"/><line x1="144" y1="94" x2="158" y2="94" stroke="currentColor" stroke-width="2.5"/></svg>',
+
+fessier:'<svg viewBox="0 0 160 95" fill="none" width="100%" style="max-height:110px;display:block"><rect x="4" y="64" width="64" height="6" rx="3" fill="currentColor" opacity=".12" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="48" width="18" height="26" rx="4" fill="currentColor" opacity=".08" stroke="currentColor" stroke-width="1.5"/><circle cx="32" cy="43" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="32" y1="49" x2="32" y2="64" stroke="currentColor" stroke-width="2.5"/><line x1="32" y1="56" x2="18" y2="52" stroke="currentColor" stroke-width="2"/><line x1="32" y1="64" x2="22" y2="72" stroke="currentColor" stroke-width="2.5"/><line x1="32" y1="64" x2="50" y2="64" stroke="currentColor" stroke-width="2.5"/><line x1="50" y1="64" x2="56" y2="72" stroke="currentColor" stroke-width="2.5"/><line x1="16" y1="72" x2="30" y2="72" stroke="currentColor" stroke-width="2.5"/><line x1="50" y1="72" x2="64" y2="72" stroke="currentColor" stroke-width="2.5"/><path d="M80 50 L94 50" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M90 45 L96 50 L90 55" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="92" y="64" width="64" height="6" rx="3" fill="currentColor" opacity=".12" stroke="currentColor" stroke-width="1.5"/><rect x="92" y="48" width="18" height="26" rx="4" fill="currentColor" opacity=".08" stroke="currentColor" stroke-width="1.5"/><circle cx="120" cy="32" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="120" y1="38" x2="120" y2="54" stroke="currentColor" stroke-width="2.5"/><line x1="120" y1="46" x2="106" y2="42" stroke="currentColor" stroke-width="2"/><line x1="120" y1="54" x2="107" y2="64" stroke="currentColor" stroke-width="2.5"/><line x1="120" y1="54" x2="140" y2="54" stroke="currentColor" stroke-width="2.5"/><line x1="140" y1="54" x2="148" y2="64" stroke="currentColor" stroke-width="2.5"/><line x1="100" y1="72" x2="114" y2="72" stroke="currentColor" stroke-width="2.5"/><line x1="142" y1="72" x2="156" y2="72" stroke="currentColor" stroke-width="2.5"/></svg>',
+
+epaules:'<svg viewBox="0 0 160 105" fill="none" width="100%" style="max-height:110px;display:block"><circle cx="36" cy="20" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="36" y1="26" x2="36" y2="58" stroke="currentColor" stroke-width="2.5"/><line x1="8" y1="36" x2="64" y2="36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="5" cy="36" r="4" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/><circle cx="67" cy="36" r="4" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/><line x1="36" y1="30" x2="18" y2="36" stroke="currentColor" stroke-width="2"/><line x1="36" y1="30" x2="54" y2="36" stroke="currentColor" stroke-width="2"/><line x1="36" y1="58" x2="26" y2="84" stroke="currentColor" stroke-width="2.5"/><line x1="36" y1="58" x2="46" y2="84" stroke="currentColor" stroke-width="2.5"/><line x1="20" y1="94" x2="34" y2="94" stroke="currentColor" stroke-width="2.5"/><line x1="38" y1="94" x2="52" y2="94" stroke="currentColor" stroke-width="2.5"/><line x1="26" y1="84" x2="20" y2="94" stroke="currentColor" stroke-width="2.5"/><line x1="46" y1="84" x2="52" y2="94" stroke="currentColor" stroke-width="2.5"/><path d="M80 50 L94 50" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M90 45 L96 50 L90 55" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="122" cy="28" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="122" y1="34" x2="122" y2="64" stroke="currentColor" stroke-width="2.5"/><line x1="96" y1="16" x2="148" y2="16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="93" cy="16" r="4" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/><circle cx="151" cy="16" r="4" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/><line x1="104" y1="34" x2="96" y2="16" stroke="currentColor" stroke-width="2"/><line x1="140" y1="34" x2="148" y2="16" stroke="currentColor" stroke-width="2"/><line x1="122" y1="38" x2="104" y2="34" stroke="currentColor" stroke-width="2"/><line x1="122" y1="38" x2="140" y2="34" stroke="currentColor" stroke-width="2"/><line x1="122" y1="64" x2="112" y2="86" stroke="currentColor" stroke-width="2.5"/><line x1="122" y1="64" x2="132" y2="86" stroke="currentColor" stroke-width="2.5"/><line x1="106" y1="94" x2="120" y2="94" stroke="currentColor" stroke-width="2.5"/><line x1="124" y1="94" x2="138" y2="94" stroke="currentColor" stroke-width="2.5"/><line x1="112" y1="86" x2="106" y2="94" stroke="currentColor" stroke-width="2.5"/><line x1="132" y1="86" x2="138" y2="94" stroke="currentColor" stroke-width="2.5"/></svg>',
+
+bras:'<svg viewBox="0 0 160 96" fill="none" width="100%" style="max-height:110px;display:block"><circle cx="36" cy="16" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="36" y1="22" x2="36" y2="48" stroke="currentColor" stroke-width="2.5"/><line x1="36" y1="34" x2="18" y2="28" stroke="currentColor" stroke-width="2"/><line x1="18" y1="28" x2="14" y2="50" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="54" r="4" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/><line x1="36" y1="34" x2="54" y2="28" stroke="currentColor" stroke-width="2"/><line x1="54" y1="28" x2="58" y2="50" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="54" r="4" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/><line x1="36" y1="48" x2="26" y2="72" stroke="currentColor" stroke-width="2.5"/><line x1="36" y1="48" x2="46" y2="72" stroke="currentColor" stroke-width="2.5"/><line x1="20" y1="84" x2="34" y2="84" stroke="currentColor" stroke-width="2.5"/><line x1="38" y1="84" x2="52" y2="84" stroke="currentColor" stroke-width="2.5"/><line x1="26" y1="72" x2="20" y2="84" stroke="currentColor" stroke-width="2.5"/><line x1="46" y1="72" x2="52" y2="84" stroke="currentColor" stroke-width="2.5"/><path d="M78 46 L92 46" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M88 41 L94 46 L88 51" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="122" cy="16" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="122" y1="22" x2="122" y2="48" stroke="currentColor" stroke-width="2.5"/><line x1="122" y1="34" x2="104" y2="28" stroke="currentColor" stroke-width="2"/><line x1="104" y1="28" x2="102" y2="14" stroke="currentColor" stroke-width="2"/><circle cx="102" cy="10" r="4" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/><line x1="122" y1="34" x2="140" y2="28" stroke="currentColor" stroke-width="2"/><line x1="140" y1="28" x2="142" y2="14" stroke="currentColor" stroke-width="2"/><circle cx="142" cy="10" r="4" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/><line x1="122" y1="48" x2="112" y2="72" stroke="currentColor" stroke-width="2.5"/><line x1="122" y1="48" x2="132" y2="72" stroke="currentColor" stroke-width="2.5"/><line x1="106" y1="84" x2="120" y2="84" stroke="currentColor" stroke-width="2.5"/><line x1="124" y1="84" x2="138" y2="84" stroke="currentColor" stroke-width="2.5"/><line x1="112" y1="72" x2="106" y2="84" stroke="currentColor" stroke-width="2.5"/><line x1="132" y1="72" x2="138" y2="84" stroke="currentColor" stroke-width="2.5"/></svg>',
+
+abdos:'<svg viewBox="0 0 160 85" fill="none" width="100%" style="max-height:110px;display:block"><rect x="4" y="62" width="62" height="5" rx="2.5" fill="currentColor" opacity=".12" stroke="currentColor" stroke-width="1"/><circle cx="14" cy="42" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="14" y1="48" x2="58" y2="56" stroke="currentColor" stroke-width="2.5"/><line x1="58" y1="56" x2="66" y2="64" stroke="currentColor" stroke-width="2.5"/><line x1="14" y1="52" x2="6" y2="64" stroke="currentColor" stroke-width="2"/><line x1="14" y1="52" x2="24" y2="64" stroke="currentColor" stroke-width="2"/><line x1="14" y1="48" x2="8" y2="40" stroke="currentColor" stroke-width="2"/><line x1="8" y1="40" x2="12" y2="30" stroke="currentColor" stroke-width="2"/><line x1="14" y1="48" x2="24" y2="44" stroke="currentColor" stroke-width="2"/><path d="M80 46 L94 46" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M90 41 L96 46 L90 51" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="92" y="62" width="62" height="5" rx="2.5" fill="currentColor" opacity=".12" stroke="currentColor" stroke-width="1"/><circle cx="112" cy="30" r="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="112" y1="36" x2="112" y2="52" stroke="currentColor" stroke-width="2.5"/><line x1="112" y1="44" x2="96" y2="40" stroke="currentColor" stroke-width="2"/><line x1="112" y1="44" x2="128" y2="40" stroke="currentColor" stroke-width="2"/><line x1="112" y1="52" x2="130" y2="64" stroke="currentColor" stroke-width="2.5"/><line x1="130" y1="64" x2="148" y2="64" stroke="currentColor" stroke-width="2.5"/><line x1="112" y1="52" x2="104" y2="64" stroke="currentColor" stroke-width="2.5"/><line x1="98" y1="70" x2="112" y2="70" stroke="currentColor" stroke-width="2.5"/></svg>',
+
+cardio:'<svg viewBox="0 0 160 100" fill="none" width="100%" style="max-height:110px;display:block"><circle cx="32" cy="20" r="7" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="32" y1="27" x2="32" y2="54" stroke="currentColor" stroke-width="2.5"/><line x1="32" y1="38" x2="16" y2="32" stroke="currentColor" stroke-width="2"/><line x1="16" y1="32" x2="12" y2="50" stroke="currentColor" stroke-width="2"/><line x1="32" y1="38" x2="50" y2="34" stroke="currentColor" stroke-width="2"/><line x1="50" y1="34" x2="58" y2="50" stroke="currentColor" stroke-width="2"/><line x1="32" y1="54" x2="16" y2="72" stroke="currentColor" stroke-width="2.5"/><line x1="32" y1="54" x2="48" y2="70" stroke="currentColor" stroke-width="2.5"/><line x1="10" y1="82" x2="26" y2="82" stroke="currentColor" stroke-width="2.5"/><line x1="42" y1="82" x2="58" y2="82" stroke="currentColor" stroke-width="2.5"/><line x1="16" y1="72" x2="10" y2="82" stroke="currentColor" stroke-width="2.5"/><line x1="48" y1="70" x2="54" y2="82" stroke="currentColor" stroke-width="2.5"/><path d="M78 48 L106 48" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4,3" opacity=".5"/><path d="M102 43 L108 48 L102 53" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="128" cy="24" r="7" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><line x1="128" y1="31" x2="128" y2="56" stroke="currentColor" stroke-width="2.5"/><line x1="128" y1="42" x2="110" y2="36" stroke="currentColor" stroke-width="2"/><line x1="110" y1="36" x2="104" y2="54" stroke="currentColor" stroke-width="2"/><line x1="128" y1="42" x2="146" y2="38" stroke="currentColor" stroke-width="2"/><line x1="146" y1="38" x2="152" y2="54" stroke="currentColor" stroke-width="2"/><line x1="128" y1="56" x2="112" y2="74" stroke="currentColor" stroke-width="2.5"/><line x1="128" y1="56" x2="144" y2="72" stroke="currentColor" stroke-width="2.5"/><line x1="106" y1="82" x2="122" y2="82" stroke="currentColor" stroke-width="2.5"/><line x1="138" y1="82" x2="154" y2="82" stroke="currentColor" stroke-width="2.5"/><line x1="112" y1="74" x2="106" y2="82" stroke="currentColor" stroke-width="2.5"/><line x1="144" y1="72" x2="150" y2="82" stroke="currentColor" stroke-width="2.5"/></svg>'
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   APPLICATION STATE
+═══════════════════════════════════════════════════════════════════ */
+var KEY = 'fcp_v6';
+
+// User + historique
+var APP = {
+  user: null,
+  sessions: [],
+  poids: [],
+  apiKey: '',
+  obStep: 0,
+  obForm: {nom:'',objectif:'perte',niveau:'debutant',poids:'',poidsCible:'',taille:'',age:'',sports:['musculation'],frequence:3,temps:45,lieux:['maison'],materiel:[]}
+};
+
+// UI state
+var UI = {page:'home'};
+
+// Builder state (séance en cours de création)
+var BUILDER = {lieu:'maison', objectif:'perte', zones:[]};
+
+// MOTEUR TIMER — source unique de vérité
+var TIMER = {
+  // liste plate d'exercices [{zid, name, z}]
+  list: [],
+  idx: 0,
+  // phase: 'idle' | 'work' | 'rest' | 'done'
+  phase: 'idle',
+  // compteurs
+  workSec: 50,   // durée activité
+  restSec: 30,   // durée repos (écrasé par OBJECTIFS)
+  workLeft: 50,
+  restLeft: 30,
+  // chrono total séance
+  elapsed: 0,
+  // paused
+  paused: false,
+  // intervals
+  _iv: null
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   PERSISTENCE
+═══════════════════════════════════════════════════════════════════ */
+function appLoad(){
+  try{
+    var r=localStorage.getItem(KEY);
+    if(r){var d=JSON.parse(r);APP.user=d.user||null;APP.sessions=d.sessions||[];APP.poids=d.poids||[];APP.apiKey=d.apiKey||'';APP.obForm=Object.assign(APP.obForm,d.obForm||{});}
+  }catch(e){}
+}
+var _saveT;
+function appSave(){
+  clearTimeout(_saveT);
+  _saveT=setTimeout(function(){
+    localStorage.setItem(KEY,JSON.stringify({user:APP.user,sessions:APP.sessions,poids:APP.poids,apiKey:APP.apiKey,obForm:APP.obForm}));
+  },400);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════════════════════════ */
+function fmt(s){var m=Math.floor(s/60),sec=s%60;return (m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;}
+function today(){return new Date().toISOString().split('T')[0];}
+function toast(msg,dur){
+  var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
+  clearTimeout(t._t);t._t=setTimeout(function(){t.style.display='none';},dur||2400);
+}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p||[100]);}catch(e){}}
+function ring(sc,sz,sw){
+  sz=sz||80;sw=sw||7;var r=(sz-sw*2)/2,ci=2*Math.PI*r,da=(Math.min(sc,100)/100)*ci,h=sz/2;
+  return '<svg width="'+sz+'" height="'+sz+'" style="transform:rotate(-90deg)"><circle cx="'+h+'" cy="'+h+'" r="'+r+'" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="'+sw+'"/><circle cx="'+h+'" cy="'+h+'" r="'+r+'" fill="none" stroke="url(#rgr)" stroke-width="'+sw+'" stroke-dasharray="'+da+' '+ci+'" stroke-linecap="round"/><defs><linearGradient id="rgr" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ff5c35"/><stop offset="100%" stop-color="#4f8aff"/></linearGradient></defs></svg>';
+}
+function calcScore(u,ss){
+  if(!u||!u.poids||!u.taille)return 0;
+  var done=ss.filter(function(s){return s.completed;});
+  var imc=u.poids/((u.taille/100)*(u.taille/100)),sc=0;
+  if(imc>=18.5&&imc<25)sc+=30;else if(imc>=25&&imc<27)sc+=22;else sc+=8;
+  if(done.length&&u.frequence)sc+=Math.round(Math.min(done.length/u.frequence,1)*40);
+  if(u.age&&u.age<35)sc+=10;
+  return Math.min(sc+12,100);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════════════════ */
+function nav(p){
+  UI.page=p;
+  document.querySelectorAll('.nb').forEach(function(b){b.classList.toggle('active',b.dataset.p===p);});
+  render();
+}
+
+function render(){
+  var el=document.getElementById('content');
+  if(!el)return;
+  if(!APP.user){el.innerHTML=renderOB();return;}
+  document.getElementById('nav').style.display='flex';
+  // Active le bon bouton nav
+  document.querySelectorAll('.nb').forEach(function(b){b.classList.toggle('active',b.dataset.p===UI.page);});
+  if(UI.page==='home')   el.innerHTML=renderHome();
+  else if(UI.page==='seance') el.innerHTML=renderSeance();
+  else if(UI.page==='stats')  el.innerHTML=renderStats();
+  else if(UI.page==='feed')   el.innerHTML=renderFeed();
+  else if(UI.page==='profil') el.innerHTML=renderProfil();
+  el.scrollTop=0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ONBOARDING (7 étapes)
+═══════════════════════════════════════════════════════════════════ */
+var OB_TOTAL=7;
+function renderOB(){
+  var f=APP.obForm,st=APP.obStep;
+  var bars='';for(var i=0;i<OB_TOTAL;i++)bars+='<div class="prog-step'+(i<=st?' done':'')+'"></div>';
+  var MAT_M=['halteres','elastiques','kettlebell','tapis','barre_traction'];
+  var MAT_S=['barre','rack','halteres','banc','machines','cables','barre_traction'];
+  var ML={barre:'Barre',rack:'Rack',halteres:'Halteres',banc:'Banc',machines:'Machines',cables:'Cables',barre_traction:'Barre traction',elastiques:'Elastiques',kettlebell:'Kettlebell',tapis:'Tapis'};
+  var ma=[];
+  if(f.lieux.indexOf('maison')>=0)MAT_M.forEach(function(m){if(ma.indexOf(m)<0)ma.push(m);});
+  if(f.lieux.indexOf('salle')>=0)MAT_S.forEach(function(m){if(ma.indexOf(m)<0)ma.push(m);});
+
+  var c='',ti='',su='';
+  if(st===0){ti='Bienvenue !';su='Programme sur-mesure — 7 etapes.';
+    c='<div class="input-field"><label>TON PRENOM</label><input id="ob-nom" type="text" placeholder="Ex: Alex" value="'+f.nom+'" style="font-size:28px"/></div>';}
+  else if(st===1){ti='Ton objectif';su='';
+    [{v:'perte',l:'Perte de poids',s:'Bruler des graisses, affiner'},{v:'masse',l:'Prise de masse',s:'Developper muscles et force'},{v:'forme',l:'Maintien forme',s:'Sante et bien-etre, regularite'}].forEach(function(o){
+      c+='<div class="obj-btn'+(f.objectif===o.v?' sel':'')+'" style="'+(f.objectif===o.v?'border-color:'+OBJECTIFS[o.v].col+';background:'+OBJECTIFS[o.v].col+'14;':'')+'" onclick="obCOBJ(this)" data-v="'+o.v+'">';
+      c+='<div class="obj-dot" style="background:'+(f.objectif===o.v?OBJECTIFS[o.v].col:'var(--border)')+'"></div>';
+      c+='<div><div style="font-size:14px;font-weight:800;color:'+(f.objectif===o.v?OBJECTIFS[o.v].col:'var(--text)')+'">'+o.l+'</div><div style="font-size:11px;color:var(--muted);margin-top:2px">'+o.s+'</div></div></div>';
+    });}
+  else if(st===2){ti='Donnees physiques';su='Pour calculer ton IMC et tes calories.';
+    [{k:'poids',lb:'POIDS (kg)',ph:'75'},{k:'poidsCible',lb:'OBJECTIF (kg)',ph:'70'},{k:'taille',lb:'TAILLE (cm)',ph:'175'},{k:'age',lb:'AGE',ph:'28'}].forEach(function(fi){
+      c+='<div class="input-field"><label>'+fi.lb+'</label><input type="number" id="ob-'+fi.k+'" placeholder="'+fi.ph+'" value="'+(f[fi.k]||'')+'"/></div>';
+    });}
+  else if(st===3){ti='Ton niveau';su='';
+    [{v:'debutant',l:'Debutant',s:'Je commence ou reprends'},{v:'intermediaire',l:'Intermediaire',s:'Regulier depuis plus de 6 mois'},{v:'avance',l:'Avance',s:'Pratique intensive'}].forEach(function(o){
+      c+='<div class="obj-btn'+(f.niveau===o.v?' sel':'')+'" style="'+(f.niveau===o.v?'border-color:#4f8aff;background:#4f8aff14;':'')+'" onclick="obCNIV(this)" data-v="'+o.v+'">';
+      c+='<div class="obj-dot" style="background:'+(f.niveau===o.v?'#4f8aff':'var(--border)')+'"></div>';
+      c+='<div><div style="font-size:14px;font-weight:800;color:'+(f.niveau===o.v?'#4f8aff':'var(--text)')+'">'+o.l+'</div><div style="font-size:11px;color:var(--muted)">'+o.s+'</div></div></div>';
+    });}
+  else if(st===4){ti="Lieu d entrainement";su='';
+    c='<div class="lieu-row">';
+    [{v:'maison',l:'Maison',e:'127968',s:'Poids corps + halteres'},{v:'salle',l:'Salle',e:'127947',s:'Machines + barres'}].forEach(function(lieu){
+      var a=f.lieux.indexOf(lieu.v)>=0;
+      c+='<div class="lieu-btn'+(a?' sel':'')+'" style="'+(a?'border-color:#1fd98a;background:#1fd98a14;':'')+'" onclick="obLieu(this.dataset.v)" data-v="'+lieu.v+'">';
+      c+='<div style="font-size:30px;margin-bottom:8px">&#'+lieu.e+';</div>';
+      c+='<div style="font-size:14px;font-weight:800;color:'+(a?'#1fd98a':'var(--text)')+'">'+lieu.l+'</div>';
+      c+='<div style="font-size:10px;color:var(--muted);margin-top:3px">'+lieu.s+'</div></div>';
+    });
+    c+='</div>';
+    if(ma.length){c+='<div class="section-label" style="margin-top:4px">MATERIEL DISPONIBLE</div><div style="display:flex;flex-wrap:wrap;gap:7px">';
+    ma.forEach(function(m){var a=f.materiel.indexOf(m)>=0;c+='<button onclick="obMat(this.dataset.v)" data-v="'+m+'" style="padding:8px 14px;border-radius:20px;border:1.5px solid '+(a?'#1fd98a':'var(--border)')+';background:'+(a?'#1fd98a14':'var(--faint)')+';color:'+(a?'#1fd98a':'var(--muted)')+';font-size:11px;font-weight:700;cursor:pointer">'+ML[m]+'</button>';});
+    c+='</div>';}}
+  else if(st===5){ti='Frequence';su='';
+    c='<div class="section-label">SEANCES PAR SEMAINE</div><div style="display:flex;gap:8px;margin-bottom:20px">';
+    [2,3,4,5].forEach(function(n){var a=f.frequence===n;c+='<button onclick="obCFREQ(this)" data-v="'+n+'"" style="flex:1;padding:14px 6px;border-radius:14px;font-size:16px;font-weight:900;border:2px solid '+(a?'var(--fire)':'var(--border)')+';background:'+(a?'rgba(255,92,53,.14)':'var(--card)')+';color:'+(a?'var(--fire)':'var(--muted)')+';cursor:pointer">'+n+'</button>';});
+    c+='</div><div class="section-label">DUREE PAR SEANCE</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
+    [20,30,45,60,90].forEach(function(n){var a=f.temps===n;c+='<div onclick="obCTEMPS(this)" data-v="'+n+'"" style="padding:14px 12px;border-radius:14px;cursor:pointer;text-align:center;border:2px solid '+(a?'var(--accent)':'var(--border)')+';background:'+(a?'rgba(79,138,255,.14)':'var(--card)')+'"><div style="font-size:20px;font-weight:900;color:'+(a?'var(--accent)':'var(--text)')+'">'+n+'</div><div style="font-size:9px;color:var(--muted)">min</div></div>';});
+    c+='</div>';}
+  else if(st===6){ti='Presque fini !';su='';
+    c='<div class="section-label">CLE API COACH IA (optionnel)</div>';
+    c+='<div class="input-field"><label>console.anthropic.com > API Keys</label><input id="ob-api" type="password" placeholder="sk-ant-api03-..." value="'+APP.apiKey+'" style="font-size:14px;font-family:monospace"/></div>';
+    c+='<div style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.6">Sans cle : le Coach IA ne fonctionne pas. Tu pourras la configurer dans Profil plus tard.</div>';}
+
+  var back=st>0?'<button class="btn btn-ghost btn-sm" style="flex:1" onclick="obBack()">&#8592; Retour</button>':'';
+  return '<div class="page fade-up"><div class="prog-steps">'+bars+'</div>'+
+    '<div style="font-size:26px;font-weight:900;margin-bottom:4px">'+ti+'</div>'+
+    (su?'<div style="font-size:12px;color:var(--muted);margin-bottom:20px">'+su+'</div>':'<div style="height:16px"></div>')+
+    c+
+    '<div style="display:flex;gap:10px;margin-top:20px">'+back+
+    '<button class="btn btn-primary" style="flex:'+(st>0?'2':'1')+'" onclick="obNext()">'+(st===OB_TOTAL-1?'Demarrer &#128293;':'Continuer &#8594;')+'</button></div></div>';
+}
+
+function obC(k,v){APP.obForm[k]=v;render();}
+function obLieu(v){var l=APP.obForm.lieux;APP.obForm.lieux=l.indexOf(v)>=0?(l.length>1?l.filter(function(x){return x!==v;}):l):[].concat(l,[v]);APP.obForm.materiel=[];render();}
+function obMat(m){var mat=APP.obForm.materiel;APP.obForm.materiel=mat.indexOf(m)>=0?mat.filter(function(x){return x!==m;}):[].concat(mat,[m]);render();}
+function obBack(){APP.obStep=Math.max(0,APP.obStep-1);render();}
+function obNext(){
+  var st=APP.obStep,f=APP.obForm;
+  if(st===0){var el=document.getElementById('ob-nom');if(el&&el.value.trim())f.nom=el.value.trim();}
+  if(st===2){['poids','poidsCible','taille','age'].forEach(function(k){var el=document.getElementById('ob-'+k);if(el&&el.value)f[k]=el.value;});}
+  if(st===6){var el=document.getElementById('ob-api');if(el&&el.value.trim())APP.apiKey=el.value.trim();}
+  if(st<OB_TOTAL-1){APP.obStep++;render();return;}
+  // Finaliser
+  APP.user={nom:f.nom||'Champion',objectif:f.objectif,niveau:f.niveau,poids:parseFloat(f.poids)||75,poidsCible:parseFloat(f.poidsCible)||0,taille:parseFloat(f.taille)||175,age:parseInt(f.age)||25,frequence:f.frequence||3,temps:f.temps||45,lieux:f.lieux,materiel:f.materiel||[]};
+  if(f.poids)APP.poids=[{p:parseFloat(f.poids),d:today()}];
+  BUILDER.lieu=f.lieux[0]||'maison';
+  BUILDER.objectif=f.objectif;
+  appSave();UI.page='home';document.getElementById('nav').style.display='flex';
+  render();toast('Programme cree ! Bonne seance &#128293;');
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   HOME
+═══════════════════════════════════════════════════════════════════ */
+function renderHome(){
+  var u=APP.user,done=APP.sessions.filter(function(s){return s.completed;});
+  var now=new Date(),wk=new Date(now);wk.setDate(now.getDate()-now.getDay());
+  var tw=done.filter(function(s){return new Date(s.date)>=wk;});
+  var sc=calcScore(u,APP.sessions),dp=APP.poids.length?APP.poids[APP.poids.length-1].p:u.poids;
+  var hr=now.getHours(),gr=hr<12?'Bonjour':'Bonsoir';
+  var obj=OBJECTIFS[u.objectif]||OBJECTIFS.perte;
+
+  var h='<div class="page fade-up">';
+  h+='<div style="margin-bottom:18px"><div style="font-size:13px;color:var(--muted)">'+gr+' &#128075;</div><div style="font-size:28px;font-weight:900;letter-spacing:-.5px">'+u.nom+'</div></div>';
+
+  // Score + stats
+  h+='<div class="card" style="display:flex;align-items:center;gap:16px;margin-bottom:12px">';
+  h+='<div style="position:relative;width:80px;height:80px;flex-shrink:0">'+ring(sc,80,7)+'<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:22px;font-weight:900">'+sc+'</div><div style="font-size:8px;color:var(--muted);font-weight:700">SCORE</div></div></div>';
+  h+='<div style="flex:1"><div style="font-size:11px;color:var(--muted);margin-bottom:10px">Cette semaine</div><div style="display:flex;gap:16px">';
+  h+='<div><div style="font-size:22px;font-weight:900;color:var(--fire)">'+tw.length+'</div><div style="font-size:9px;color:var(--muted)">seances</div></div>';
+  h+='<div><div style="font-size:22px;font-weight:900">'+done.length+'</div><div style="font-size:9px;color:var(--muted)">total</div></div>';
+  h+='<div><div style="font-size:22px;font-weight:900;color:'+obj.col+'">'+dp+'<span style="font-size:12px">kg</span></div><div style="font-size:9px;color:var(--muted)">poids</div></div>';
+  h+='</div></div></div>';
+
+  // CTA Séance
+  h+=`<button class="btn btn-primary" style="margin-bottom:14px;font-size:18px;padding:20px" onclick="nav('seance')">&#9889; Nouvelle seance</button>`;
+
+  // Dernières séances
+  if(done.length){
+    h+='<div class="section-label">DERNIERES SEANCES</div>';
+    done.slice(0,3).forEach(function(s){
+      var o=OBJECTIFS[s.type]||OBJECTIFS.perte;
+      h+='<div class="card2" style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:13px;font-weight:800">'+o.lb+'</div><div style="font-size:10px;color:var(--muted);margin-top:2px">'+s.date+' &middot; '+s.duree+' min &middot; '+s.calories+' kcal</div></div><div style="font-size:18px">&#9989;</div></div>';
+    });
+  }
+  h+='</div>';return h;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SÉANCE — BUILDER (sélection lieu + objectif + zones)
+═══════════════════════════════════════════════════════════════════ */
+function renderSeance(){
+  var obj=OBJECTIFS[BUILDER.objectif];
+  var canStart=BUILDER.zones.length>0;
+
+  var h='<div class="page fade-up"><div style="font-size:22px;font-weight:900;letter-spacing:-.5px;margin-bottom:18px">Nouvelle seance</div>';
+
+  // LIEU
+  h+=`<div class="section-label">OU TU T'ENTRAINES ?</div>`;
+  h+='<div class="lieu-row">';
+  [{v:'maison',l:'Maison',e:'127968',s:'Corps + halteres'},{v:'salle',l:'Salle',e:'127947',s:'Machines + barres'}].forEach(function(lieu){
+    var a=BUILDER.lieu===lieu.v,col=a?'#1fd98a':'var(--border)';
+    h+='<button class="lieu-btn'+(a?' sel':'')+'" style="border-color:'+col+';background:'+(a?'#1fd98a14':'var(--card)')+';" onclick="bLieu(this.dataset.v)" data-v="'+lieu.v+'">';
+    h+='<div style="font-size:32px;margin-bottom:8px">&#'+lieu.e+';</div>';
+    h+='<div style="font-size:14px;font-weight:800;color:'+(a?col:'var(--text)')+'">'+lieu.l+'</div>';
+    h+='<div style="font-size:10px;color:var(--muted);margin-top:3px">'+lieu.s+'</div></button>';
+  });
+  h+='</div>';
+
+  // OBJECTIF
+  h+='<div class="section-label">TON OBJECTIF</div>';
+  h+='<div class="obj-row">';
+  Object.keys(OBJECTIFS).forEach(function(k){
+    var o=OBJECTIFS[k],sel=BUILDER.objectif===k;
+    h+='<button class="obj-btn'+(sel?' sel':'')+'" style="border-color:'+(sel?o.col:'var(--border)')+';background:'+(sel?o.col+'14':'var(--card)')+';" onclick="bObj(this.dataset.v)" data-v="'+k+'">';
+    h+='<div class="obj-dot" style="background:'+(sel?o.col:'var(--border)')+'"></div>';
+    h+='<div><div style="font-size:13px;font-weight:800;color:'+(sel?o.col:'var(--text)')+'">'+o.lb+'</div>';
+    h+='<div style="font-size:10px;color:var(--muted);margin-top:2px">'+o.tip+'</div></div></button>';
+  });
+  h+='</div>';
+
+  // ZONES
+  h+='<div class="section-label">ZONES A TRAVAILLER</div>';
+  h+='<div class="zone-grid">';
+  ZONES.forEach(function(z){
+    var sel=BUILDER.zones.indexOf(z.id)>=0;
+    h+='<button class="zone-btn'+(sel?' sel':'')+'" onclick="bZone(this.dataset.v)" data-v="'+z.id+'" style="color:'+(sel?z.cl:'var(--muted)')+';border-color:'+(sel?z.cl:'var(--border)')+';background:'+(sel?z.cl+'14':'var(--faint)')+';">';
+    h+='<span style="font-size:22px">'+z.em+'</span>';
+    h+='<span style="font-size:12px;font-weight:700;color:'+(sel?z.cl:'#bbb')+'">'+z.lb+'</span>';
+    h+='<div class="zone-check" style="color:'+(sel?'#08080f':z.cl)+'">'+(sel?'&#10003;':'')+'</div></button>';
+  });
+  h+='</div>';
+
+  // BOUTON GÉNÉRER — toujours visible, grisé si pas de zone
+  h+='<button class="btn '+(canStart?'btn-green':'btn-ghost')+'" '+(canStart?'':'disabled ')+
+     'style="position:sticky;bottom:16px;font-size:17px;padding:18px;'+(canStart?'':'pointer-events:none;')+'z-index:10;" '+
+     'onclick="startWorkout()">'+(canStart?'Generer ma seance &#8594; ('+BUILDER.zones.length+' zone'+(BUILDER.zones.length>1?'s':'')+')'  :'Selectionne au moins une zone')+'</button>';
+
+  h+='</div>';return h;
+}
+
+function bLieu(v){BUILDER.lieu=v;render();}
+function bObj(k){BUILDER.objectif=k;render();}
+function bZone(id){
+  var i=BUILDER.zones.indexOf(id);
+  if(i>=0)BUILDER.zones.splice(i,1);else BUILDER.zones.push(id);
+  render();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MOTEUR TIMER — centralisé, aucun appel render() interne
+═══════════════════════════════════════════════════════════════════ */
+function timerStop(){
+  clearInterval(TIMER._iv);TIMER._iv=null;
+}
+
+function timerTick(){
+  // chrono total
+  if(!TIMER.paused)TIMER.elapsed++;
+
+  if(TIMER.phase==='work'){
+    if(!TIMER.paused)TIMER.workLeft=Math.max(0,TIMER.workLeft-1);
+    wkUpdateWork();
+    if(TIMER.workLeft<=0){
+      // Fini auto → repos
+      vib([150,80,150]);
+      startRest();
+      return;
+    }
+  } else if(TIMER.phase==='rest'){
+    if(!TIMER.paused)TIMER.restLeft=Math.max(0,TIMER.restLeft-1);
+    wkUpdateRest();
+    if(TIMER.restLeft<=0){
+      // Repos terminé → exercice suivant
+      vib([100]);
+      nextExercise();
+      return;
+    }
+  }
+  // Mise à jour chrono total
+  var el=document.getElementById('wk-elapsed');
+  if(el)el.textContent=fmt(TIMER.elapsed);
+}
+
+function wkUpdateWork(){
+  var el=document.getElementById('work-count');if(el)el.textContent=fmt(TIMER.workLeft);
+  var bar=document.getElementById('work-bar');if(bar)bar.style.width=Math.round((TIMER.workLeft/TIMER.workSec)*100)+'%';
+  var el2=document.getElementById('wk-elapsed');if(el2)el2.textContent=fmt(TIMER.elapsed);
+}
+
+function wkUpdateRest(){
+  var el=document.getElementById('rest-count');if(el)el.textContent=fmt(TIMER.restLeft);
+  var bar=document.getElementById('rest-bar');if(bar)bar.style.width=Math.round((TIMER.restLeft/TIMER.restSec)*100)+'%';
+  var el2=document.getElementById('wk-elapsed');if(el2)el2.textContent=fmt(TIMER.elapsed);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   WORKOUT PLAYER — DOM direct, JAMAIS render()
+═══════════════════════════════════════════════════════════════════ */
+function startWorkout(){
+  if(!BUILDER.zones.length)return;
+  var obj=OBJECTIFS[BUILDER.objectif];
+  var exos=BUILDER.lieu==='salle'?EXOS_SALLE:EXOS_MAISON;
+
+  // Construire la liste plate
+  TIMER.list=[];
+  BUILDER.zones.forEach(function(zid){
+    var z=ZONES.find(function(z){return z.id===zid;});
+    (exos[zid]||[]).forEach(function(name){TIMER.list.push({zid:zid,name:name,z:z});});
+  });
+
+  // Init état
+  TIMER.idx=0;TIMER.elapsed=0;TIMER.paused=false;
+  TIMER.workSec=50;TIMER.workLeft=50;
+  TIMER.restSec=obj.rest;TIMER.restLeft=obj.rest;
+  TIMER.phase='work';
+
+  // Afficher le player
+  var ws=document.getElementById('workout-screen');
+  ws.classList.add('active');
+
+  // Render premier exercice
+  wkRenderExercise();
+
+  // Démarrer le moteur unique
+  timerStop();
+  TIMER._iv=setInterval(timerTick,1000);
+}
+
+function wkRenderExercise(){
+  var cur=TIMER.list[TIMER.idx];
+  var total=TIMER.list.length;
+  var obj=OBJECTIFS[BUILDER.objectif];
+
+  // Masquer repos
+  var ro=document.getElementById('rest-overlay');ro.classList.remove('active');
+
+  // Dots de progression
+  var dots='<div class="dots-row">';
+  TIMER.list.forEach(function(_,i){
+    var bg=i<TIMER.idx?cur.z.cl:i===TIMER.idx?cur.z.cl:'rgba(255,255,255,.08)';
+    var op=i===TIMER.idx?'1':i<TIMER.idx?'.6':'.3';
+    dots+='<div class="dot" style="background:'+bg+';opacity:'+op+'"></div>';
+  });
+  dots+='</div>';
+
+  // Barre progression globale
+  var pct=Math.round((TIMER.idx/total)*100);
+  var globalBar='<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:10px;font-weight:700;color:var(--muted)">PROGRESSION</span><span style="font-size:10px;font-weight:800;color:'+cur.z.cl+'">'+( TIMER.idx+1)+' / '+total+'</span></div><div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:'+pct+'%;background:'+cur.z.cl+'"></div></div></div>';
+
+  // Phase badge
+  var phaseBadge='<div class="phase-badge scale-in" style="background:'+cur.z.cl+'20;color:'+cur.z.cl+';margin-bottom:14px">&#9654; ACTIVITE</div>';
+
+  // Timer activité
+  var timerHtml='<div style="text-align:center;margin-bottom:16px"><div class="timer-big" id="work-count" style="color:'+cur.z.cl+'">'+fmt(TIMER.workLeft)+'</div><div class="prog-bar-wrap" style="margin:12px auto;max-width:240px"><div class="prog-bar-fill" id="work-bar" style="width:'+Math.round((TIMER.workLeft/TIMER.workSec)*100)+'%;background:'+cur.z.cl+'"></div></div><div style="font-size:11px;color:var(--muted)">secondes d activite</div></div>';
+
+  // Infos exercice
+  var exoCard='<div style="background:'+cur.z.cl+'12;border:1.5px solid '+cur.z.cl+'30;border-radius:20px;padding:16px;margin-bottom:14px">';
+  exoCard+='<div style="font-size:10px;font-weight:800;color:'+cur.z.cl+';letter-spacing:1.5px;margin-bottom:6px">'+cur.z.em+' '+cur.z.lb.toUpperCase()+'</div>';
+  exoCard+='<div style="font-size:22px;font-weight:900;color:var(--text);line-height:1.2;margin-bottom:8px">'+cur.name+'</div>';
+  exoCard+='<div style="font-size:12px;font-weight:700;color:'+cur.z.cl+'">'+obj.sets+'</div>';
+  exoCard+='<div style="font-size:10px;color:var(--muted);margin-top:2px">Repos apres: '+obj.rest+' sec</div></div>';
+
+  // Illustration
+  var illus='';
+  if(ILLUS[cur.zid]){
+    illus='<div style="background:'+cur.z.cl+'0d;border-radius:14px;padding:10px;margin-bottom:14px;color:'+cur.z.cl+'">'+ILLUS[cur.zid]+'</div>';
+  }
+
+  // Chrono total (en haut)
+  var header='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-top:calc(var(--safe-top) + 8px)">';
+  header+='<button onclick="wkExit()" style="width:40px;height:40px;border-radius:12px;border:none;background:var(--faint);color:var(--muted);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center">&#8592;</button>';
+  header+='<div id="wk-elapsed" style="font-size:20px;font-weight:900;color:var(--fire);font-variant-numeric:tabular-nums">'+fmt(TIMER.elapsed)+'</div>';
+  header+='<div style="font-size:10px;color:var(--muted);font-weight:700">'+fmt(TIMER.elapsed)+'</div></div>';
+  // (le 2ème fmt est juste pour l'alignement, on écrase avec l'id)
+  header='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">';
+  header+='<button onclick="wkExit()" style="width:40px;height:40px;border-radius:12px;border:none;background:var(--faint);color:var(--muted);font-size:20px;cursor:pointer">&#8592;</button>';
+  header+='<div style="text-align:center"><div id="wk-elapsed" style="font-size:22px;font-weight:900;color:var(--fire);font-variant-numeric:tabular-nums">'+fmt(TIMER.elapsed)+'</div><div style="font-size:8px;color:var(--muted)">DUREE SEANCE</div></div>';
+  header+='<button onclick="wkTogglePause()" id="pause-btn" style="width:40px;height:40px;border-radius:12px;border:1.5px solid var(--border);background:none;color:var(--muted);font-size:16px;cursor:pointer">'+( TIMER.paused?'&#9654;':'&#9646;&#9646;')+'</button></div>';
+
+  // BOUTONS ACTION — gros, accessibles pendant effort
+  var btns='<div style="display:flex;gap:10px;margin-top:auto">';
+  btns+='<button onclick="wkSkip()" class="btn btn-ghost btn-sm" style="flex:1">Passer &#8594;</button>';
+  btns+='<button onclick="wkDone()" class="btn btn-green" style="flex:2;font-size:18px;padding:18px">&#10003; Fait !</button>';
+  btns+='</div>';
+
+  document.getElementById('wk-content').innerHTML=
+    header+dots+globalBar+phaseBadge+timerHtml+exoCard+illus+btns;
+}
+
+function wkRenderRest(){
+  var obj=OBJECTIFS[BUILDER.objectif];
+  var cur=TIMER.idx<TIMER.list.length?TIMER.list[TIMER.idx]:{z:{cl:'#1fd98a'},name:''};
+  var ro=document.getElementById('rest-overlay');
+  ro.classList.add('active');
+  ro.innerHTML='<div style="font-size:11px;font-weight:800;letter-spacing:3px;color:var(--muted);margin-bottom:20px">TEMPS DE REPOS</div>'+
+    '<div class="timer-big scale-in" id="rest-count" style="color:#1fd98a">'+fmt(TIMER.restLeft)+'</div>'+
+    '<div class="prog-bar-wrap" style="width:220px;margin:20px auto"><div class="prog-bar-fill" id="rest-bar" style="width:100%;background:#1fd98a"></div></div>'+
+    '<div style="font-size:12px;color:var(--muted);margin-bottom:28px">Prochain: '+(TIMER.idx<TIMER.list.length?TIMER.list[TIMER.idx].name:'Fin')+'</div>'+
+    '<button onclick="wkSkipRest()" class="btn btn-ghost" style="width:200px">Passer &#8594;</button>';
+}
+
+function startRest(){
+  TIMER.phase='rest';TIMER.restLeft=TIMER.restSec;
+  wkRenderRest();
+}
+
+function nextExercise(){
+  if(TIMER.idx>=TIMER.list.length){
+    wkFinish();return;
+  }
+  TIMER.phase='work';TIMER.workLeft=TIMER.workSec;
+  wkRenderExercise();
+}
+
+function wkDone(){
+  // Exercice terminé manuellement
+  vib([100]);
+  TIMER.idx++;
+  if(TIMER.idx>=TIMER.list.length){wkFinish();return;}
+  startRest();
+}
+
+function wkSkip(){
+  // Passer exercice sans repos
+  vib([50]);
+  TIMER.idx++;
+  if(TIMER.idx>=TIMER.list.length){wkFinish();return;}
+  TIMER.phase='work';TIMER.workLeft=TIMER.workSec;
+  wkRenderExercise();
+}
+
+function wkSkipRest(){
+  // Passer repos
+  vib([50]);
+  TIMER.phase='work';TIMER.workLeft=TIMER.workSec;
+  wkRenderExercise();
+}
+
+function wkTogglePause(){
+  TIMER.paused=!TIMER.paused;
+  var btn=document.getElementById('pause-btn');
+  if(btn)btn.innerHTML=TIMER.paused?'&#9654;':'&#9646;&#9646;';
+  // Feedback visuel sur le timer
+  var wc=document.getElementById('work-count');
+  if(wc)wc.style.opacity=TIMER.paused?'.4':'1';
+}
+
+function wkExit(){
+  if(!confirm('Abandonner la seance ?'))return;
+  wkCleanup();
+}
+
+function wkFinish(){
+  timerStop();
+  var u=APP.user;
+  var dur=Math.max(1,Math.round(TIMER.elapsed/60));
+  var cal=Math.round(dur*6*(u?u.poids||75:75)/60);
+  APP.sessions.unshift({id:'s'+Date.now(),type:BUILDER.objectif,duree:dur,completed:true,date:today(),calories:cal});
+  appSave();
+  wkCleanup();
+  vib([200,100,200,100,200]);
+  setTimeout(function(){
+    nav('home');
+    toast('Seance terminee ! Bravo &#127881;',3000);
+  },100);
+}
+
+function wkCleanup(){
+  timerStop();
+  TIMER.phase='idle';TIMER.list=[];TIMER.idx=0;TIMER.elapsed=0;TIMER.paused=false;
+  var ws=document.getElementById('workout-screen');
+  ws.classList.remove('active');
+  var ro=document.getElementById('rest-overlay');ro.classList.remove('active');
+  // Réinitialiser builder zones pour nouvelle séance
+  BUILDER.zones=[];
+  render();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   STATS
+═══════════════════════════════════════════════════════════════════ */
+function renderStats(){
+  var u=APP.user,ph=APP.poids,ss=APP.sessions,done=ss.filter(function(s){return s.completed;});
+  var sc=calcScore(u,ss),dp=ph.length?ph[ph.length-1].p:u.poids;
+  var kc=done.reduce(function(a,b){return a+(b.calories||0);},0);
+  var mn=done.reduce(function(a,b){return a+(b.duree||0);},0);
+  var im=u.poids&&u.taille?(u.poids/((u.taille/100)*(u.taille/100))).toFixed(1):null;
+
+  var h='<div class="page fade-up"><div style="font-size:22px;font-weight:900;margin-bottom:16px">Statistiques</div>';
+  h+='<div class="stats-grid">';
+  [{v:sc,l:'Score forme',c:'var(--fire)'},{v:im||'--',l:'IMC',c:'var(--accent)'},{v:done.length,l:'Seances',c:'var(--green)'},{v:Math.round(mn/60)+'h',l:'Temps total',c:'var(--gold)'},{v:Math.round(kc/1000)+'k',l:'Kcal',c:'var(--purple)'},{v:dp+'kg',l:'Poids actuel',c:'var(--cyan)'}].forEach(function(s){
+    h+='<div class="stat-card" style="background:'+s.c+'14;border:1px solid '+s.c+'22"><div style="font-size:24px;font-weight:900;color:'+s.c+'">'+s.v+'</div><div style="font-size:10px;color:var(--muted);margin-top:3px">'+s.l+'</div></div>';
+  });
+  h+='</div>';
+
+  // Graph poids
+  if(ph.length>1){
+    var mx=Math.max.apply(null,ph.map(function(p){return p.p;}))+1;
+    var mn2=Math.min.apply(null,ph.map(function(p){return p.p;}))-1;
+    var rng=Math.max(mx-mn2,1),lns='',crc='';
+    ph.forEach(function(p,i){
+      var x=(i/Math.max(ph.length-1,1))*280+10,y=60-((p.p-mn2)/rng)*50;
+      if(i>0){var px=((i-1)/Math.max(ph.length-1,1))*280+10,py=60-((ph[i-1].p-mn2)/rng)*50;lns+='<line x1="'+px+'" y1="'+py+'" x2="'+x+'" y2="'+y+'" stroke="#1fd98a" stroke-width="2.5" stroke-linecap="round"/>';}
+      crc+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===ph.length-1?4:3)+'" fill="'+(i===ph.length-1?'#ff5c35':'rgba(255,255,255,.3)')+'"/>';
+    });
+    h+='<div class="card"><div class="section-label">EVOLUTION POIDS</div><svg viewBox="0 0 300 65" style="width:100%;height:65px">'+lns+crc+'</svg></div>';
+  }
+
+  // Ajouter poids
+  h+='<div class="card"><div class="section-label">AJOUTER UN POIDS</div>';
+  h+='<div style="display:flex;gap:10px;align-items:center">';
+  h+='<input id="np" type="number" placeholder="'+u.poids+'" style="flex:1;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-size:20px;font-weight:900;outline:none"/>';
+  h+='<span style="color:var(--muted);font-size:13px">kg</span>';
+  h+='<button onclick="addPoids()" style="padding:12px 16px;border-radius:12px;border:none;background:var(--green);color:#08080f;font-size:13px;font-weight:900;cursor:pointer">+ Ajouter</button>';
+  h+='</div></div>';
+
+  // Historique séances
+  if(done.length){
+    h+='<div class="section-label" style="margin-top:4px">HISTORIQUE</div>';
+    done.slice(0,8).forEach(function(s){
+      var o=OBJECTIFS[s.type]||OBJECTIFS.perte;
+      h+='<div class="card2" style="display:flex;justify-content:space-between;align-items:center">';
+      h+='<div style="width:6px;height:36px;border-radius:3px;background:'+o.col+';flex-shrink:0;margin-right:12px"></div>';
+      h+='<div style="flex:1"><div style="font-size:13px;font-weight:800">'+o.lb+'</div><div style="font-size:10px;color:var(--muted)">'+s.date+'</div></div>';
+      h+='<div style="text-align:right"><div style="font-size:13px;font-weight:700">'+s.duree+' min</div><div style="font-size:10px;color:var(--muted)">'+s.calories+' kcal</div></div></div>';
+    });
+  }
+  h+='</div>';return h;
+}
+
+function addPoids(){
+  var el=document.getElementById('np');if(!el||!el.value)return;
+  var p=parseFloat(el.value);if(isNaN(p)||p<20||p>300){toast('Poids invalide');return;}
+  APP.poids.push({p:p,d:today()});APP.user.poids=p;appSave();render();toast('Poids enregistre &#10003;');
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   FEED
+═══════════════════════════════════════════════════════════════════ */
+function renderFeed(){
+  var arts=[
+    {t:'Nutrition',h:'Combien de proteines ?',s:'1.6 a 2.2g par kg selon objectif',e:'&#129385;',bg:'#1a2a3a'},
+    {t:'Recuperation',h:'Le sommeil, ton meilleur allie',s:'8h = +20% recuperation musculaire',e:'&#128164;',bg:'#1a1a2e'},
+    {t:'Programme',h:'Push Pull Legs',s:'Pourquoi ce split convient a 80% des pratiquants',e:'&#128202;',bg:'#1a2a1a'},
+    {t:'Performance',h:'Creatine : le guide complet',s:'5g/jour. Tout ce qu il faut savoir.',e:'&#9889;',bg:'#2a1a2e'},
+    {t:'Muscu',h:'Progressive overload',s:'Augmenter la charge = la cle des gains',e:'&#128200;',bg:'#1a2020'},
+    {t:'Nutrition',h:'Que manger avant la seance ?',s:'Glucides lents 2h avant, rapides 30 min avant',e:'&#127820;',bg:'#2a2a1a'}
+  ];
+  var h='<div class="page fade-up"><div style="font-size:22px;font-weight:900;margin-bottom:16px">Feed &#128240;</div>';
+  arts.forEach(function(a){
+    h+='<div class="card" style="padding:0;overflow:hidden;margin-bottom:12px">';
+    h+='<div style="height:110px;background:'+a.bg+';display:flex;align-items:center;justify-content:center;font-size:48px">'+a.e+'</div>';
+    h+='<div style="padding:14px"><div style="font-size:9px;font-weight:800;letter-spacing:1px;color:var(--muted);margin-bottom:5px">'+a.t.toUpperCase()+'</div>';
+    h+='<div style="font-size:15px;font-weight:800;line-height:1.3;margin-bottom:4px">'+a.h+'</div>';
+    h+='<div style="font-size:11px;color:var(--muted)">'+a.s+'</div></div></div>';
+  });
+  h+='</div>';return h;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PROFIL
+═══════════════════════════════════════════════════════════════════ */
+var PE=false,PF={};
+function renderProfil(){
+  var u=APP.user;
+  if(PE)return renderPE();
+  var done=APP.sessions.filter(function(s){return s.completed;});
+  var im=u.poids&&u.taille?(u.poids/((u.taille/100)*(u.taille/100))).toFixed(1):null;
+  var obj=OBJECTIFS[u.objectif]||OBJECTIFS.perte;
+
+  var h='<div class="page fade-up"><div style="font-size:22px;font-weight:900;margin-bottom:16px">Profil &#128100;</div>';
+
+  // Avatar + infos
+  h+='<div class="card" style="text-align:center;padding:24px">';
+  h+='<div style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--fire),var(--accent));display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px;color:#fff;font-weight:900">&#128170;</div>';
+  h+='<div style="font-size:22px;font-weight:900">'+u.nom+'</div>';
+  h+='<div style="font-size:11px;color:var(--muted);margin-top:4px;margin-bottom:16px">'+obj.lb+' &middot; '+u.niveau+'</div>';
+  h+='<div style="display:flex;gap:24px;justify-content:center">';
+  [{v:done.length,l:'Seances'},{v:u.poids+'kg',l:'Poids'},{v:im||'--',l:'IMC'}].forEach(function(s){
+    h+='<div><div style="font-size:20px;font-weight:900">'+s.v+'</div><div style="font-size:9px;color:var(--muted)">'+s.l+'</div></div>';
+  });
+  h+='</div></div>';
+
+  // Clé API
+  h+='<div class="card"><div class="section-label">COACH IA</div>';
+  h+='<div style="font-size:11px;color:var(--muted);margin-bottom:10px">Cle API sur console.anthropic.com</div>';
+  h+='<div style="display:flex;gap:8px">';
+  h+='<input id="api-key" type="password" placeholder="sk-ant-api03-..." value="'+APP.apiKey+'" style="flex:1;background:var(--card2);border:1px solid '+(APP.apiKey?'var(--green)':'var(--border)')+';border-radius:12px;padding:11px 12px;color:var(--text);font-size:12px;outline:none;font-family:monospace"/>';
+  h+='<button onclick="saveKey()" style="padding:11px 14px;border-radius:12px;border:none;background:'+(APP.apiKey?'var(--green)':'var(--fire)')+';color:#fff;font-size:12px;font-weight:800;cursor:pointer">'+(APP.apiKey?'&#10003; OK':'Sauver')+'</button>';
+  h+='</div></div>';
+
+  h+='<button onclick="peStart()" class="btn btn-ghost" style="margin-bottom:10px">&#9999; Modifier le profil</button>';
+  h+='<button onclick="resetApp()" class="btn btn-danger">Recommencer l onboarding</button>';
+  h+='</div>';return h;
+}
+
+function saveKey(){var el=document.getElementById('api-key');if(el&&el.value.trim()){APP.apiKey=el.value.trim();appSave();render();toast('Cle API sauvegardee');}}
+function resetApp(){if(confirm('Effacer toutes les donnees ?')){localStorage.removeItem(KEY);location.reload();}}
+
+function renderPE(){
+  var u=APP.user;
+  var MAT_M=['halteres','elastiques','kettlebell','tapis','barre_traction'];
+  var MAT_S=['barre','rack','halteres','banc','machines','cables','barre_traction'];
+  var ML={barre:'Barre',rack:'Rack',halteres:'Halteres',banc:'Banc',machines:'Machines',cables:'Cables',barre_traction:'Barre traction',elastiques:'Elastiques',kettlebell:'Kettlebell',tapis:'Tapis'};
+  var ma=[];
+  if((PF.lieux||[]).indexOf('maison')>=0)MAT_M.forEach(function(m){if(ma.indexOf(m)<0)ma.push(m);});
+  if((PF.lieux||[]).indexOf('salle')>=0)MAT_S.forEach(function(m){if(ma.indexOf(m)<0)ma.push(m);});
+
+  var h='<div class="page fade-up">';
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">';
+  h+='<div style="font-size:20px;font-weight:900">Modifier profil</div>';
+  h+='<div style="display:flex;gap:8px"><button onclick="PE=false;render()" class="btn btn-ghost btn-sm" style="padding:8px 14px">Annuler</button>';
+  h+='<button onclick="peSave()" class="btn btn-green btn-sm" style="padding:8px 14px">Sauver &#10003;</button></div></div>';
+
+  h+='<div class="card"><div class="section-label">DONNEES</div>';
+  [{k:'nom',l:'Prenom',tp:'text'},{k:'poids',l:'Poids (kg)',tp:'number'},{k:'poidsCible',l:'Objectif (kg)',tp:'number'},{k:'taille',l:'Taille (cm)',tp:'number'},{k:'age',l:'Age',tp:'number'}].forEach(function(fi){
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">';
+    h+='<div style="font-size:12px;color:var(--muted)">'+fi.l+'</div>';
+    h+='<input type="'+fi.tp+'" id="pf-'+fi.k+'" value="'+(PF[fi.k]||'')+'" style="width:'+(fi.tp==='text'?'120':'80')+'px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;color:var(--text);font-size:15px;font-weight:800;outline:none;text-align:right"/>';
+    h+='</div>';
+  });
+  h+='</div>';
+
+  h+='<div class="card"><div class="section-label">OBJECTIF</div><div style="display:flex;gap:6px;margin-bottom:14px">';
+  Object.keys(OBJECTIFS).forEach(function(k){var a=(PF.objectif||'perte')===k,o=OBJECTIFS[k];h+=`<button onclick="peCOBJ(this)" data-v="${k}" style="flex:1;padding:8px 4px;border-radius:11px;border:${a?'none':'1px solid var(--border)'};background:${a?o.col:'transparent'};color:${a?'#08080f':'var(--muted)'};font-size:10px;font-weight:800;cursor:pointer">${o.lb}</button>`;});
+  h+='</div><div class="section-label">NIVEAU</div><div style="display:flex;gap:6px">';
+  ['debutant','intermediaire','avance'].forEach(function(v){var a=(PF.niveau||'debutant')===v;var nlb=v==='debutant'?'Debut':v==='intermediaire'?'Inter':'Avance';h+=`<button onclick="peCNIV(this)" data-v="${v}" style="flex:1;padding:8px 4px;border-radius:11px;border:${a?'none':'1px solid var(--border)'};background:${a?'var(--accent)':'transparent'};color:${a?'#fff':'var(--muted)'};font-size:10px;font-weight:800;cursor:pointer">${nlb}</button>`;});
+  h+='</div></div>';
+
+  h+='<div class="card"><div class="section-label">LIEU</div><div style="display:flex;gap:8px;margin-bottom:10px">';
+  [{v:'maison',l:'Maison'},{v:'salle',l:'Salle'}].forEach(function(lieu){var a=(PF.lieux||[]).indexOf(lieu.v)>=0;h+='<div onclick="peLieu(this.dataset.v)" data-v="'+lieu.v+'" style="flex:1;padding:12px;border-radius:12px;cursor:pointer;text-align:center;background:'+(a?'#1fd98a14':'var(--faint)')+';border:1.5px solid '+(a?'#1fd98a':'var(--border)')+'"><div style="font-size:12px;font-weight:800;color:'+(a?'#1fd98a':'var(--text)')+'">'+lieu.l+'</div></div>';});
+  h+='</div>';
+  if(ma.length){h+='<div style="display:flex;flex-wrap:wrap;gap:6px">';ma.forEach(function(m){var a=(PF.materiel||[]).indexOf(m)>=0;h+='<div onclick="peMat(this.dataset.v)" data-v="'+m+'" style="padding:6px 12px;border-radius:20px;cursor:pointer;background:'+(a?'#1fd98a14':'var(--faint)')+';border:1px solid '+(a?'#1fd98a':'var(--border)')+';font-size:10px;font-weight:700;color:'+(a?'#1fd98a':'var(--muted)')+'">'+ML[m]+'</div>';});h+='</div>';}
+  h+='</div>';
+
+  h+='<div class="card"><div class="section-label">FREQUENCE</div><div style="display:flex;gap:8px">';
+  [2,3,4,5].forEach(function(n){var a=(PF.frequence||3)===n;h+=`<button onclick="peCFREQ(this)" data-v="${n}" style="flex:1;padding:10px;border-radius:11px;font-size:14px;font-weight:900;border:${a?'none':'1px solid var(--border)'};background:${a?'var(--fire)':'transparent'};color:${a?'#fff':'var(--muted)'};cursor:pointer">${n}/sem</button>`;});
+  h+='</div></div></div>';return h;
+}
+
+function peStart(){PF=JSON.parse(JSON.stringify(APP.user));PF.poids=String(APP.user.poids);PF.poidsCible=String(APP.user.poidsCible||'');PF.taille=String(APP.user.taille);PF.age=String(APP.user.age);PE=true;render();}
+function peC(k,v){PF[k]=v;render();}
+function peLieu(v){var l=PF.lieux||[];PF.lieux=l.indexOf(v)>=0?(l.length>1?l.filter(function(x){return x!==v;}):l):[].concat(l,[v]);PF.materiel=[];render();}
+function peMat(m){var mat=PF.materiel||[];PF.materiel=mat.indexOf(m)>=0?mat.filter(function(x){return x!==m;}):[].concat(mat,[m]);render();}
+function peSave(){
+  ['nom','poids','poidsCible','taille','age'].forEach(function(k){var el=document.getElementById('pf-'+k);if(el)PF[k]=el.value;});
+  APP.user=Object.assign({},PF,{poids:parseFloat(PF.poids)||APP.user.poids,poidsCible:parseFloat(PF.poidsCible)||0,taille:parseFloat(PF.taille)||APP.user.taille,age:parseInt(PF.age)||APP.user.age});
+  PE=false;appSave();render();toast('Profil sauvegarde &#10003;');
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════════════ */
+document.getElementById('topbar-date').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long'});
+appLoad();
+if(APP.user){document.getElementById('nav').style.display='flex';BUILDER.lieu=(APP.user.lieux&&APP.user.lieux[0])||'maison';BUILDER.objectif=APP.user.objectif||'perte';}
+render();
+</script>
+</body>
+</html>
